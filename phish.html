@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishDesk – Campus Scam Reporting Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Trend Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#1d4ed8',
+              blueDark: '#1e3a8a',
+              navy: '#0f1f38',
+              orange: '#f97316',
+              orangeDark: '#ea580c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .nav-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-brand-navy text-white sticky top-0 z-40 shadow-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('report')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-brand-orange flex items-center justify-center shadow-md">
+            <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-xl tracking-tight">Phish<span class="text-brand-orange">Desk</span></span>
+            <span class="hidden sm:block text-[10px] text-slate-300 leading-none">Campus Scam Reporting Platform</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1.5">
+          <button data-tab="report" class="nav-btn active px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-brand-orange"></i> Report Scam
+          </button>
+          <button data-tab="alerts" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-red-400"></i> Public Alerts
+            <span id="navAlertBadge" class="text-[10px] font-bold bg-red-500/20 text-red-200 border border-red-400/30 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button data-tab="reviewer" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-user-shield text-blue-300"></i> Reviewer Console
+            <span id="navPendingBadge" class="text-[10px] font-bold bg-brand-orange/20 text-orange-200 border border-orange-400/30 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button data-tab="track" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-location text-cyan-300"></i> Track Report
+          </button>
+          <button data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-emerald-300"></i> Trends
+          </button>
+          <button data-tab="quiz" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-amber-300"></i> Quiz
+          </button>
+        </nav>
+
+        <!-- Right Action / Mobile Toggle -->
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" title="Reset Demo Data" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 transition-colors">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg hover:bg-white/10 text-white" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-brand-navy border-t border-white/10 px-4 py-3 space-y-1.5 shadow-xl">
+      <button data-tab="report" class="nav-btn active w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center gap-2.5">
+        <i class="fa-solid fa-triangle-exclamation text-brand-orange w-5"></i> Report Scam
+      </button>
+      <button data-tab="alerts" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center justify-between">
+        <span class="flex items-center gap-2.5"><i class="fa-solid fa-bullhorn text-red-400 w-5"></i> Public Alert Board</span>
+        <span id="mobileAlertBadge" class="text-xs font-bold bg-red-500/20 text-red-200 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="reviewer" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center justify-between">
+        <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-shield text-blue-300 w-5"></i> Reviewer Console</span>
+        <span id="mobilePendingBadge" class="text-xs font-bold bg-brand-orange/20 text-orange-200 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="track" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center gap-2.5">
+        <i class="fa-solid fa-magnifying-glass-location text-cyan-300 w-5"></i> Track Report
+      </button>
+      <button data-tab="dashboard" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center gap-2.5">
+        <i class="fa-solid fa-chart-line text-emerald-300 w-5"></i> Trend Dashboard
+      </button>
+      <button data-tab="quiz" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 flex items-center gap-2.5">
+        <i class="fa-solid fa-graduation-cap text-amber-300 w-5"></i> Awareness Quiz
+      </button>
+      <div class="pt-2 border-t border-white/10">
+        <button onclick="resetDemoData()" class="w-full py-2 rounded-xl bg-white/10 text-xs font-semibold text-slate-200">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: REPORT SCAM ==================== -->
+    <section id="view-report" class="view-section fade-in">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-brand-navy via-brand-blueDark to-brand-blue rounded-2xl p-6 sm:p-8 text-white shadow-lg mb-6 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-brand-orange/25 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 border border-brand-orange/40 text-orange-200 text-xs font-semibold mb-3">
+              <i class="fa-solid fa-bolt"></i> Real-Time Student Protection
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Report a Suspicious Campus Message</h1>
+            <p class="text-blue-100 text-sm sm:text-base mt-1.5 max-w-2xl">
+              Received a fake internship offer, urgent ₹ fee notice, or scholarship link? Paste it below for instant rule-based warning signs, AI analysis, and automatic link grouping.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="fillSampleScam()" class="bg-brand-orange hover:bg-brand-orangeDark text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Try Sample Scam
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submission Confirmation Banner -->
+      <div id="submitConfirmation" class="hidden mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 shadow-sm fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-circle-check text-xl"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-emerald-900 text-lg">Report Submitted Successfully!</h3>
+              <p class="text-sm text-emerald-800 mt-0.5">
+                Tracking ID:
+                <span id="confirmTrackingId" class="font-mono font-bold bg-white px-2.5 py-0.5 rounded border border-emerald-300 text-brand-navy select-all">PD-2026-0000</span>
+                <button type="button" onclick="copyTrackingId()" class="ml-1.5 text-emerald-700 hover:text-emerald-900 text-xs font-semibold underline">Copy</button>
+              </p>
+              <p id="confirmGroupNote" class="text-xs text-emerald-700 mt-1 font-medium"></p>
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="goTrackNewReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+              Track Status
+            </button>
+            <button type="button" onclick="document.getElementById('submitConfirmation').classList.add('hidden')" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold px-3 py-2 rounded-xl transition-colors">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Form Column -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-lg font-bold text-brand-navy mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-file-shield text-brand-blue"></i> Submission Details
+          </h2>
+
+          <form id="reportForm" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Category <span class="text-red-500">*</span></label>
+                <select id="reportCategory" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none">
+                  <option value="Fake Internship">Fake Internship</option>
+                  <option value="Fee Scam">Fee Scam</option>
+                  <option value="Scholarship Scam">Scholarship Scam</option>
+                  <option value="Phishing Link">Phishing Link</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Channel</label>
+                <select id="reportChannel" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none">
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Email">Email</option>
+                  <option value="Telegram">Telegram</option>
+                  <option value="SMS">SMS</option>
+                  <option value="Instagram">Instagram</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-sm font-semibold text-slate-700">Suspicious Message Text <span class="text-red-500">*</span></label>
+                <span class="text-xs text-slate-400">Live-scanned as you type</span>
+              </div>
+              <textarea id="reportMessage" rows="5" required placeholder="e.g., URGENT! You are shortlisted for AICTE Internship (₹20,000 stipend). Pay ₹499 registration fee via UPI immediately..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Suspicious Link / URL <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <div class="relative">
+                <i class="fa-solid fa-link absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                <input id="reportUrl" type="text" placeholder="e.g., https://bit.ly/aicte-intern-2026 or scholar-bonus.xyz" class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-blue focus:border-brand-blue outline-none" />
+              </div>
+              <p id="liveGroupHint" class="hidden text-xs text-brand-orangeDark font-semibold mt-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-layer-group"></i> <span></span>
+              </p>
+            </div>
+
+            <!-- Drag-and-Drop Screenshot Upload -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Screenshot Evidence <span class="text-slate-400 font-normal">(Optional, Drag & Drop)</span></label>
+              <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:border-brand-blue hover:bg-blue-50/40 transition-colors cursor-pointer relative">
+                <input id="screenshotInput" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <div id="uploadPrompt">
+                  <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 mb-2"></i>
+                  <p class="text-sm font-medium text-slate-700">Click to upload or drag & drop screenshot</p>
+                  <p class="text-xs text-slate-400 mt-0.5">PNG, JPG, WEBP up to 5MB</p>
+                </div>
+                <div id="uploadPreviewWrap" class="hidden flex items-center justify-center gap-4">
+                  <img id="uploadPreviewImg" src="" alt="Screenshot Preview" class="h-24 w-auto rounded-lg border border-slate-200 shadow-sm object-cover" />
+                  <div class="text-left">
+                    <p id="uploadFileName" class="text-xs font-semibold text-slate-700 truncate max-w-[180px]"></p>
+                    <button type="button" onclick="clearScreenshot(event)" class="mt-2 text-xs font-semibold text-red-600 hover:underline">
+                      <i class="fa-solid fa-trash-can"></i> Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button type="button" onclick="runAIAnalysis()" class="flex-1 bg-brand-blue hover:bg-brand-blueDark text-white font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-robot"></i> AI-Assisted Analysis
+              </button>
+              <button type="submit" class="flex-1 bg-brand-orange hover:bg-brand-orangeDark text-white font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-paper-plane"></i> Submit Report
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Rule Engine & AI Analysis Column -->
+        <div class="xl:col-span-5 space-y-6">
+          <!-- Rule-Based Warning Signs -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-brand-navy flex items-center gap-2">
+                <i class="fa-solid fa-radar text-brand-orange"></i> Rule-Based Warning Signs
+              </h3>
+              <span id="ruleRiskBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                Waiting for input
+              </span>
+            </div>
+            <div id="ruleFlagsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <div class="text-center py-8 text-slate-400 text-sm">
+                <i class="fa-solid fa-shield text-3xl mb-2 opacity-30"></i>
+                <p>Type a message or URL to detect red flags automatically.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI-Assisted Message Analysis Panel -->
+          <div class="bg-gradient-to-br from-brand-navy to-slate-900 rounded-2xl p-6 text-white shadow-lg border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold flex items-center gap-2">
+                <i class="fa-solid fa-brain text-blue-400"></i> AI-Assisted Message Analysis
+              </h3>
+              <span id="aiScorePill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-slate-300">
+                Not Analyzed
+              </span>
+            </div>
+            <div id="aiAnalysisContent" class="text-sm text-slate-300">
+              <p class="leading-relaxed">
+                Click <strong class="text-white">"AI-Assisted Analysis"</strong> to generate a plain-English risk summary, sentiment/urgency level, and recommended student action.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PUBLIC ALERT BOARD ==================== -->
+    <section id="view-alerts" class="view-section hidden fade-in">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-red-600">Verified Campus Warnings</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-0.5">Public Alert Board</h2>
+          <p class="text-sm text-slate-600 mt-1">Confirmed scams and suspicious warnings. Links are defanged (<code class="bg-slate-200 px-1 rounded text-xs">hxxps://</code>) for safety.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setAlertVerdictFilter('All')" data-vfilter="All" class="vfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-navy text-white">All Alerts</button>
+          <button onclick="setAlertVerdictFilter('Scam')" data-vfilter="Scam" class="vfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-700">Confirmed Scams</button>
+          <button onclick="setAlertVerdictFilter('Suspicious')" data-vfilter="Suspicious" class="vfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-orange-50 hover:text-orange-700">Suspicious</button>
+        </div>
+      </div>
+
+      <!-- Search & Category Pills -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input id="alertSearch" type="text" oninput="renderPublicAlerts()" placeholder="Search scams, links, or keywords (e.g., ₹499, AICTE)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-brand-blue outline-none" />
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <button onclick="setAlertCatFilter('All')" data-cfilter="All" class="cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-blue text-white">All</button>
+          <button onclick="setAlertCatFilter('Fake Internship')" data-cfilter="Fake Internship" class="cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Fake Internship</button>
+          <button onclick="setAlertCatFilter('Fee Scam')" data-cfilter="Fee Scam" class="cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Fee Scam</button>
+          <button onclick="setAlertCatFilter('Scholarship Scam')" data-cfilter="Scholarship Scam" class="cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Scholarship Scam</button>
+          <button onclick="setAlertCatFilter('Phishing Link')" data-cfilter="Phishing Link" class="cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Phishing Link</button>
+        </div>
+      </div>
+
+      <div id="publicAlertsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: REVIEWER CONSOLE ==================== -->
+    <section id="view-reviewer" class="view-section hidden fade-in">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Moderator Triage Queue</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-0.5">Reviewer Console</h2>
+          <p class="text-sm text-slate-600 mt-1">Reports are automatically grouped by matching URL. Verdicts sync instantly with the Public Alert Board and Track Report.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">Pending: <span id="revPendingStat">0</span></span>
+          <span class="px-3 py-1.5 rounded-lg bg-red-100 text-red-800 border border-red-200">Scam: <span id="revScamStat">0</span></span>
+          <span class="px-3 py-1.5 rounded-lg bg-orange-100 text-orange-800 border border-orange-200">Suspicious: <span id="revSuspStat">0</span></span>
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">Safe: <span id="revSafeStat">0</span></span>
+        </div>
+      </div>
+
+      <div id="reviewerQueue" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: TRACK REPORT ==================== -->
+    <section id="view-track" class="view-section hidden fade-in">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Real-Time Status Tracker</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">Track Your Report</h2>
+          <p class="text-sm text-slate-600 mt-1">Enter your PhishDesk Tracking ID to view progress, moderator notes, and verdict status.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+          <form onsubmit="handleTrackSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-ticket absolute left-3.5 top-3.5 text-slate-400"></i>
+              <input id="trackInput" type="text" placeholder="Enter Tracking ID (e.g., PD-2026-1001)" class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-4 py-3 text-sm font-mono focus:bg-white focus:ring-2 focus:ring-brand-blue outline-none" />
+            </div>
+            <button type="submit" class="bg-brand-orange hover:bg-brand-orangeDark text-white font-semibold px-6 py-3 rounded-xl transition-colors shadow-sm">
+              Track Status
+            </button>
+          </form>
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Quick demo IDs:</span>
+            <button type="button" onclick="quickTrack('PD-2026-1001')" class="font-mono bg-slate-100 hover:bg-blue-100 hover:text-brand-blue px-2 py-0.5 rounded transition-colors">PD-2026-1001</button>
+            <button type="button" onclick="quickTrack('PD-2026-1004')" class="font-mono bg-slate-100 hover:bg-blue-100 hover:text-brand-blue px-2 py-0.5 rounded transition-colors">PD-2026-1004</button>
+            <button type="button" onclick="quickTrack('PD-2026-1007')" class="font-mono bg-slate-100 hover:bg-blue-100 hover:text-brand-blue px-2 py-0.5 rounded transition-colors">PD-2026-1007</button>
+          </div>
+        </div>
+
+        <div id="trackResult" class="hidden fade-in"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: TREND DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section hidden fade-in">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Campus Threat Intelligence</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-0.5">Trend Dashboard</h2>
+        <p class="text-sm text-slate-600 mt-1">Live analytics computed from student reports, grouped phishing links, and moderator verdicts.</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase">Total Reports</span>
+            <div class="w-9 h-9 rounded-lg bg-blue-50 text-brand-blue flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></div>
+          </div>
+          <p id="kpiTotal" class="text-3xl font-extrabold text-brand-navy mt-2">0</p>
+          <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-arrow-trend-up"></i> Active monitoring</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase">Confirmed Scams</span>
+            <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-skull-crossbones"></i></div>
+          </div>
+          <p id="kpiScams" class="text-3xl font-extrabold text-red-600 mt-2">0</p>
+          <p class="text-xs text-slate-500 font-medium mt-1">On Public Alert Board</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase">Grouped Link Clusters</span>
+            <div class="w-9 h-9 rounded-lg bg-orange-50 text-brand-orange flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+          </div>
+          <p id="kpiClusters" class="text-3xl font-extrabold text-brand-navy mt-2">0</p>
+          <p class="text-xs text-brand-orangeDark font-medium mt-1">Unique URLs tracked</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 uppercase">Students Warned</span>
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-user-check"></i></div>
+          </div>
+          <p id="kpiWarned" class="text-3xl font-extrabold text-emerald-600 mt-2">0</p>
+          <p class="text-xs text-slate-500 font-medium mt-1">Est. campus reach</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-brand-navy mb-4">Weekly Report Trend</h3>
+          <div class="h-64">
+            <canvas id="trendLineChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-brand-navy mb-4">Category Breakdown</h3>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="categoryDoughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Channel Breakdown Bars -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="text-base font-bold text-brand-navy mb-4">Channel Breakdown</h3>
+        <div id="channelBars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: AWARENESS QUIZ ==================== -->
+    <section id="view-quiz" class="view-section hidden fade-in">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Interactive Training</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">Campus Scam Awareness Quiz</h2>
+          <p class="text-sm text-slate-600 mt-1">5 quick scenarios covering fake internship stipends, ₹ scholarship fees, lookalike portals, OTP/KYC phishing, and WhatsApp forwards.</p>
+        </div>
+        <div id="quizContainer" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SCREENSHOT PREVIEW MODAL -->
+  <div id="imageModal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4" onclick="closeImageModal()">
+    <div class="relative max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <h4 class="font-bold text-brand-navy text-sm">Evidence Screenshot Preview</h4>
+        <button onclick="closeImageModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+        <img id="modalImg" src="" alt="Screenshot Evidence" class="max-w-full rounded-lg shadow" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-brand-navy text-white px-4 py-3 rounded-xl shadow-xl border border-white/10 text-sm font-medium flex items-center gap-2.5 fade-in">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-brand-orange"></i>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'phishdesk_v2_reports';
+
+    // Pre-populated Indian Campus Scam Seed Data
+    const SEED_REPORTS = [
+      {
+        id: 'PD-2026-1001',
+        category: 'Fake Internship',
+        channel: 'WhatsApp',
+        message: 'CONGRATS! You are shortlisted for AICTE Remote Data Science Internship. Guaranteed ₹25,000/month stipend, NO INTERVIEW! Pay ₹499 registration fee via UPI (intern.pay@ybl) within 2 hours to lock your seat.',
+        url: 'https://bit.ly/aicte-free-intern-2026',
+        screenshot: null,
+        verdict: 'Scam',
+        reviewerNote: 'Confirmed phishing link impersonating AICTE. Never pay ₹499 registration fees via personal UPI handles.',
+        timestamp: '2026-12-16T10:15:00Z'
+      },
+      {
+        id: 'PD-2026-1002',
+        category: 'Fake Internship',
+        channel: 'Telegram',
+        message: 'Urgent hiring for B.Tech students! No interview needed. Just pay ₹499 certificate processing fee and start working tomorrow. Contact hr.aicte@gmail.com',
+        url: 'https://bit.ly/aicte-free-intern-2026',
+        screenshot: null,
+        verdict: 'Scam',
+        reviewerNote: 'Grouped duplicate campaign using the same shortened URL.',
+        timestamp: '2026-12-17T09:20:00Z'
+      },
+      {
+        id: 'PD-2026-1003',
+        category: 'Fake Internship',
+        channel: 'WhatsApp',
+        message: 'Forward this to 5 college groups and register using link below. ₹499 refundable security deposit required for laptop dispatch.',
+        url: 'https://bit.ly/aicte-free-intern-2026',
+        screenshot: null,
+        verdict: 'Scam',
+        reviewerNote: 'Part of the same ₹499 internship fee ring.',
+        timestamp: '2026-12-18T14:40:00Z'
+      },
+      {
+        id: 'PD-2026-1004',
+        category: 'Scholarship Scam',
+        channel: 'SMS',
+        message: 'Dear Student, your National Scholarship Portal grant of ₹18,000 is approved. Verify bank KYC and OTP immediately at scholar-bonus.xyz or it expires tonight.',
+        url: 'http://scholar-bonus.xyz/claim-nsp',
+        screenshot: null,
+        verdict: 'Scam',
+        reviewerNote: 'Spoofed .xyz domain impersonating NSP. Official portal always ends in .gov.in.',
+        timestamp: '2026-12-16T16:10:00Z'
+      },
+      {
+        id: 'PD-2026-1005',
+        category: 'Scholarship Scam',
+        channel: 'WhatsApp',
+        message: 'Claim ₹18,000 PM Scholarship bonus before 6 PM today! Enter Aadhaar and OTP on scholar-bonus.xyz.',
+        url: 'http://scholar-bonus.xyz/claim-nsp',
+        screenshot: null,
+        verdict: 'Scam',
+        reviewerNote: 'High-risk credential and OTP harvesting portal.',
+        timestamp: '2026-12-18T11:05:00Z'
+      },
+      {
+        id: 'PD-2026-1006',
+        category: 'Fee Scam',
+        channel: 'Email',
+        message: 'URGENT: Your semester exam fee of ₹1,500 is pending. Pay immediately to examcell-fees@okaxis to avoid hall ticket cancellation today.',
+        url: 'https://tinyurl.com/uni-exam-fee-urgent',
+        screenshot: null,
+        verdict: 'Suspicious',
+        reviewerNote: 'Accounts office confirmed no personal UPI ID is used for exam fees. Under final IT review.',
+        timestamp: '2026-12-18T19:30:00Z'
+      },
+      {
+        id: 'PD-2026-1007',
+        category: 'Phishing Link',
+        channel: 'Telegram',
+        message: 'Part-time campus ambassador job! Earn ₹3,000 daily by liking YouTube videos. Guaranteed payout, DM on Telegram immediately.',
+        url: 'https://t.me/easy_task_india_2026',
+        screenshot: null,
+        verdict: 'Pending',
+        reviewerNote: '',
+        timestamp: '2026-12-19T08:45:00Z'
+      }
+    ];
+
+    let reports = [];
+    let currentScreenshotDataUrl = null;
+    let alertVerdictFilter = 'All';
+    let alertCatFilter = 'All';
+    let lastSubmittedId = null;
+    let trendChartInstance = null;
+    let catChartInstance = null;
+
+    function init() {
+      loadReports();
+      bindEvents();
+      refreshAllViews();
+      initQuiz();
+    }
+
+    function loadReports() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          reports = JSON.parse(saved);
+        } else {
+          reports = JSON.parse(JSON.stringify(SEED_REPORTS));
+          saveReports();
+        }
+      } catch (e) {
+        reports = JSON.parse(JSON.stringify(SEED_REPORTS));
+      }
+    }
+
+    function saveReports() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+    }
+
+    function resetDemoData() {
+      reports = JSON.parse(JSON.stringify(SEED_REPORTS));
+      saveReports();
+      refreshAllViews();
+      showToast('Demo seed data restored.', 'success');
+    }
+
+    function normalizeUrlKey(rawUrl) {
+      if (!rawUrl || !rawUrl.trim()) return '';
+      try {
+        let cleaned = rawUrl.trim().toLowerCase();
+        if (!cleaned.startsWith('http://') && !cleaned.startsWith('https://')) {
+          cleaned = 'https://' + cleaned;
+        }
+        const u = new URL(cleaned);
+        return (u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '')).toLowerCase();
+      } catch (e) {
+        return rawUrl.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+      }
+    }
+
+    function defangUrl(url) {
+      if (!url) return 'No link provided';
+      return url.replace(/^http:\/\//i, 'hxxp://').replace(/^https:\/\//i, 'hxxps://').replace(/\./g, '[.]');
+    }
+
+    function getGroupCount(url) {
+      const key = normalizeUrlKey(url);
+      if (!key) return 1;
+      return reports.filter(r => normalizeUrlKey(r.url) === key).length;
+    }
+
+    // Rule-Based Warning Signs Engine
+    function analyzeRules(message, url) {
+      const text = `${message} ${url}`.toLowerCase();
+      const flags = [];
+
+      const rules = [
+        {
+          test: /registration fee|security deposit|processing fee|pay\s*₹|₹\s*\d+|rs\.?\s*\d+|upi|@ybl|@okaxis|@paytm|@oksbi/.test(text),
+          severity: 'high',
+          title: 'Registration / Security Fee Demand (₹)',
+          desc: 'Requests for upfront payment in ₹ or via personal UPI handles are strong indicators of campus internship or fee scams.'
+        },
+        {
+          test: /urgent|immediately|within \d+ hours|expires tonight|last chance|limited seats|before \d+ pm/.test(text),
+          severity: 'medium',
+          title: 'Urgency & Deadline Pressure',
+          desc: 'Time-pressure phrases push students to act quickly without verifying with their college TPO or accounts office.'
+        },
+        {
+          test: /bit\.ly|tinyurl|t\.co|cutt\.ly|shorturl|is\.gd|\.xyz|\.top|\.click|\.buzz|\.tk/.test(text),
+          severity: 'high',
+          title: 'Shortened or Suspicious TLD Link',
+          desc: 'Link shorteners and unfamiliar domains (.xyz, .top) hide true destinations and frequently host phishing forms.'
+        },
+        {
+          test: /guaranteed|no interview|earn ₹|daily income|liking youtube/.test(text),
+          severity: 'high',
+          title: 'Guaranteed No-Interview Offer',
+          desc: 'Legitimate companies and internships require screening; guaranteed jobs or easy daily payouts are common task scams.'
+        },
+        {
+          test: /\botp\b|kyc|aadhaar|bank details|cvv|password/.test(text),
+          severity: 'high',
+          title: 'Credential / OTP Harvesting',
+          desc: 'Never enter OTPs, bank KYC details, or Aadhaar numbers through unverified links.'
+        },
+        {
+          test: /@gmail\.com|@yahoo\.com|telegram|t\.me|forward this to \d+/.test(text),
+          severity: 'medium',
+          title: 'Personal Gmail / Telegram Contact',
+          desc: 'Official recruiters and universities use institutional domains—not personal Gmail accounts or Telegram channels.'
+        }
+      ];
+
+      rules.forEach(r => { if (r.test) flags.push(r); });
+      const score = Math.min(98, flags.reduce((acc, f) => acc + (f.severity === 'high' ? 28 : 16), 0));
+      return { flags, score };
+    }
+
+    function updateLiveRules() {
+      const msg = document.getElementById('reportMessage').value;
+      const url = document.getElementById('reportUrl').value;
+      const list = document.getElementById('ruleFlagsList');
+      const badge = document.getElementById('ruleRiskBadge');
+      const groupHint = document.getElementById('liveGroupHint');
+
+      const key = normalizeUrlKey(url);
+      if (key) {
+        const count = reports.filter(r => normalizeUrlKey(r.url) === key).length;
+        if (count > 0) {
+          groupHint.classList.remove('hidden');
+          groupHint.querySelector('span').textContent = `Match found! ${count} student(s) already reported this link. Your submission will join that cluster.`;
+        } else {
+          groupHint.classList.add('hidden');
+        }
+      } else {
+        groupHint.classList.add('hidden');
+      }
+
+      if (!msg.trim() && !url.trim()) {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        badge.textContent = 'Waiting for input';
+        list.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm"><i class="fa-solid fa-shield text-3xl mb-2 opacity-30"></i><p>Type a message or URL to detect red flags automatically.</p></div>`;
+        return;
+      }
+
+      const { flags, score } = analyzeRules(msg, url);
+
+      if (flags.length === 0) {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        badge.textContent = 'Low Risk (0 flags)';
+        list.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2.5"><i class="fa-solid fa-circle-check mt-0.5"></i><div><strong>No rule-based warning signs triggered.</strong><p class="text-xs mt-0.5">Still verify the sender domain officially before sharing personal data.</p></div></div>`;
+        return;
+      }
+
+      badge.className = score >= 55
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700'
+        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700';
+      badge.textContent = score >= 55 ? `High Risk (${flags.length} flags)` : `Suspicious (${flags.length} flags)`;
+
+      list.innerHTML = flags.map(f => `
+        <div class="p-3 rounded-xl border ${f.severity === 'high' ? 'bg-red-50 border-red-200' : 'bg-orange-50 border-orange-200'}">
+          <div class="flex items-center gap-2 font-semibold text-xs ${f.severity === 'high' ? 'text-red-800' : 'text-orange-800'}">
+            <i class="fa-solid ${f.severity === 'high' ? 'fa-triangle-exclamation' : 'fa-circle-exclamation'}"></i>
+            <span>${f.title}</span>
+          </div>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${f.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function runAIAnalysis() {
+      const msg = document.getElementById('reportMessage').value.trim();
+      const url = document.getElementById('reportUrl').value.trim();
+      const cat = document.getElementById('reportCategory').value;
+      const content = document.getElementById('aiAnalysisContent');
+      const pill = document.getElementById('aiScorePill');
+
+      if (!msg && !url) {
+        showToast('Please enter a message or link first.', 'warning');
+        return;
+      }
+
+      pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300';
+      pill.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Analyzing...';
+
+      setTimeout(() => {
+        const { flags, score } = analyzeRules(msg, url);
+        const aiScore = Math.max(8, Math.min(98, score + (url ? 6 : 0)));
+        const isHigh = aiScore >= 56;
+        const isMed = aiScore >= 28 && aiScore < 56;
+
+        const urgency = /urgent|immediately|hours|tonight|limited/i.test(msg) ? 'High (Manipulative Urgency)' : 'Moderate / Normal';
+        const barColor = isHigh ? 'bg-red-500' : isMed ? 'bg-brand-orange' : 'bg-emerald-400';
+        const summary = isHigh
+          ? `This ${cat.toLowerCase()} message shows strong phishing characteristics (${flags.length} red flags), including financial or credential pressure.`
+          : isMed
+          ? `This message has some suspicious cues (${flags.length} flag(s)). Verify independently before taking any action.`
+          : `No strong scam signals detected in the text. Keep standard caution with unknown senders.`;
+        const action = isHigh
+          ? 'Do NOT click the link or pay any ₹ fee. Report immediately so other students are warned.'
+          : isMed
+          ? 'Cross-check with your college placement/exam office before responding.'
+          : 'Confirm sender identity via official college/company website.';
+
+        pill.className = `text-xs font-bold px-2.5 py-1 rounded-full border ${isHigh ? 'bg-red-500/20 text-red-300 border-red-500/30' : isMed ? 'bg-orange-500/20 text-orange-300 border-orange-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'}`;
+        pill.textContent = `Risk Score: ${aiScore}%`;
+
+        content.innerHTML = `
+          <div class="space-y-3.5 fade-in">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Estimated Risk Level</span>
+                <span class="font-bold text-white">${aiScore}/100</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width:${aiScore}%"></div>
+              </div>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
+              <span class="text-blue-300 font-bold block mb-1">Plain-English Summary</span>
+              <p class="text-slate-200 leading-relaxed">${summary}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/5 p-2.5 rounded-lg border border-white/10">
+                <span class="text-slate-400 block">Sentiment / Urgency</span>
+                <span class="font-bold text-white">${urgency}</span>
+              </div>
+              <div class="bg-white/5 p-2.5 rounded-lg border border-white/10">
+                <span class="text-slate-400 block">Category</span>
+                <span class="font-bold text-white">${cat}</span>
+              </div>
+            </div>
+            <div class="bg-brand-orange/15 p-3 rounded-xl border border-brand-orange/30 text-xs">
+              <span class="text-orange-300 font-bold block mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Recommended Action</span>
+              <p class="text-orange-100">${action}</p>
+            </div>
+          </div>
+        `;
+      }, 350);
+    }
+
+    function fillSampleScam() {
+      document.getElementById('reportCategory').value = 'Fake Internship';
+      document.getElementById('reportChannel').value = 'WhatsApp';
+      document.getElementById('reportMessage').value = 'URGENT! You are selected for AICTE Summer Internship (₹20,000 stipend, no interview). Pay ₹499 registration fee via UPI (campus.intern@ybl) within 2 hours. Contact hr.team@gmail.com.';
+      document.getElementById('reportUrl').value = 'https://bit.ly/aicte-free-intern-2026';
+      updateLiveRules();
+      runAIAnalysis();
+      showToast('Loaded sample campus internship scam!', 'info');
+    }
+
+    function handleReportSubmit(e) {
+      e.preventDefault();
+      const category = document.getElementById('reportCategory').value;
+      const channel = document.getElementById('reportChannel').value;
+      const message = document.getElementById('reportMessage').value.trim();
+      const url = document.getElementById('reportUrl').value.trim();
+      if (!message) return;
+
+      const id = `PD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      lastSubmittedId = id;
+
+      reports.unshift({
+        id,
+        category,
+        channel,
+        message,
+        url,
+        screenshot: currentScreenshotDataUrl,
+        verdict: 'Pending',
+        reviewerNote: '',
+        timestamp: new Date().toISOString()
+      });
+      saveReports();
+
+      const groupCount = getGroupCount(url);
+      document.getElementById('confirmTrackingId').textContent = id;
+      document.getElementById('confirmGroupNote').textContent = (url && groupCount > 1)
+        ? `Automatically grouped! ${groupCount} students have now reported this exact link.`
+        : 'Added to the Reviewer Console for moderator verification.';
+      document.getElementById('submitConfirmation').classList.remove('hidden');
+
+      document.getElementById('reportForm').reset();
+      clearScreenshot();
+      updateLiveRules();
+      refreshAllViews();
+      showToast(`Report ${id} submitted!`, 'success');
+    }
+
+    function copyTrackingId() {
+      const id = document.getElementById('confirmTrackingId').textContent;
+      const temp = document.createElement('input');
+      temp.value = id;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copied ${id}`, 'info');
+    }
+
+    function goTrackNewReport() {
+      switchTab('track');
+      if (lastSubmittedId) quickTrack(lastSubmittedId);
+    }
+
+    function handleScreenshotFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentScreenshotDataUrl = ev.target.result;
+        document.getElementById('uploadPreviewImg').src = currentScreenshotDataUrl;
+        document.getElementById('uploadFileName').textContent = file.name;
+        document.getElementById('uploadPrompt').classList.add('hidden');
+        document.getElementById('uploadPreviewWrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScreenshot(e) {
+      if (e) e.stopPropagation();
+      currentScreenshotDataUrl = null;
+      document.getElementById('screenshotInput').value = '';
+      document.getElementById('uploadPrompt').classList.remove('hidden');
+      document.getElementById('uploadPreviewWrap').classList.add('hidden');
+    }
+
+    function getGroupedClusters(filterFn) {
+      const filtered = filterFn ? reports.filter(filterFn) : reports;
+      const map = new Map();
+      filtered.forEach(r => {
+        const key = normalizeUrlKey(r.url) || `single-${r.id}`;
+        if (!map.has(key)) {
+          map.set(key, { key, primary: r, reports: [r] });
+        } else {
+          map.get(key).reports.push(r);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => new Date(b.primary.timestamp) - new Date(a.primary.timestamp));
+    }
+
+    function setAlertVerdictFilter(val) {
+      alertVerdictFilter = val;
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        btn.className = btn.dataset.vfilter === val
+          ? 'vfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-navy text-white'
+          : 'vfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+      });
+      renderPublicAlerts();
+    }
+
+    function setAlertCatFilter(val) {
+      alertCatFilter = val;
+      document.querySelectorAll('.cfilter-btn').forEach(btn => {
+        btn.className = btn.dataset.cfilter === val
+          ? 'cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-blue text-white'
+          : 'cfilter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderPublicAlerts();
+    }
+
+    function renderPublicAlerts() {
+      const grid = document.getElementById('publicAlertsGrid');
+      const query = (document.getElementById('alertSearch')?.value || '').toLowerCase();
+
+      const clusters = getGroupedClusters(r => {
+        if (r.verdict !== 'Scam' && r.verdict !== 'Suspicious') return false;
+        if (alertVerdictFilter !== 'All' && r.verdict !== alertVerdictFilter) return false;
+        if (alertCatFilter !== 'All' && r.category !== alertCatFilter) return false;
+        if (query) {
+          const hay = `${r.message} ${r.url} ${r.category} ${r.reviewerNote}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (clusters.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500"><i class="fa-solid fa-shield-check text-4xl text-emerald-400 mb-2"></i><p class="font-semibold">No matching alerts found.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = clusters.map(c => {
+        const r = c.primary;
+        const count = c.reports.length;
+        const isScam = r.verdict === 'Scam';
+        const shot = c.reports.find(x => x.screenshot)?.screenshot;
+        const dateStr = new Date(r.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        return `
+          <div class="bg-white rounded-2xl border ${isScam ? 'border-red-200' : 'border-orange-200'} shadow-sm overflow-hidden flex flex-col">
+            <div class="h-1.5 ${isScam ? 'bg-red-500' : 'bg-brand-orange'}"></div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isScam ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'}">
+                    <i class="fa-solid ${isScam ? 'fa-skull-crossbones' : 'fa-triangle-exclamation'} mr-1"></i>${isScam ? 'CONFIRMED SCAM' : 'SUSPICIOUS'}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${r.category}</span>
+                </div>
+                <span class="shrink-0 text-[11px] font-bold bg-brand-navy text-white px-2.5 py-1 rounded-full flex items-center gap-1">
+                  <i class="fa-solid fa-users text-brand-orange"></i> ${count} student${count > 1 ? 's' : ''} reported
+                </span>
+              </div>
+
+              <p class="text-sm text-slate-800 leading-relaxed mb-3">${escapeHtml(r.message)}</p>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-red-700 truncate"><i class="fa-solid fa-link-slash mr-1.5 text-slate-400"></i>${escapeHtml(defangUrl(r.url))}</span>
+                ${shot ? `<button onclick="openImageModal('${shot}')" class="shrink-0 text-xs font-semibold text-brand-blue hover:underline"><i class="fa-solid fa-image"></i> Screenshot</button>` : ''}
+              </div>
+
+              <div class="mt-auto pt-3 border-t border-slate-100">
+                <p class="text-xs text-slate-600"><strong class="text-brand-navy">Moderator Note:</strong> ${escapeHtml(r.reviewerNote || 'Flagged for high-risk scam patterns.')}</p>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2">
+                  <span><i class="fa-regular fa-calendar mr-1"></i>${dateStr}</span>
+                  <span>Channel: ${r.channel}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReviewerConsole() {
+      const container = document.getElementById('reviewerQueue');
+      const clusters = getGroupedClusters();
+
+      document.getElementById('revPendingStat').textContent = reports.filter(r => r.verdict === 'Pending').length;
+      document.getElementById('revScamStat').textContent = reports.filter(r => r.verdict === 'Scam').length;
+      document.getElementById('revSuspStat').textContent = reports.filter(r => r.verdict === 'Suspicious').length;
+      document.getElementById('revSafeStat').textContent = reports.filter(r => r.verdict === 'Safe').length;
+
+      container.innerHTML = clusters.map(c => {
+        const r = c.primary;
+        const count = c.reports.length;
+        const { flags, score } = analyzeRules(r.message, r.url);
+        const shot = c.reports.find(x => x.screenshot)?.screenshot;
+        const safeId = c.key.replace(/[^a-zA-Z0-9]/g, '_');
+
+        const verdictColors = {
+          'Pending': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Scam': 'bg-red-100 text-red-800 border-red-200',
+          'Suspicious': 'bg-orange-100 text-orange-800 border-orange-200',
+          'Safe': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        };
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="font-mono text-xs font-bold text-slate-500">${r.id}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${verdictColors[r.verdict]}">${r.verdict}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-brand-blue">${r.category}</span>
+                  ${count > 1 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-navy text-white"><i class="fa-solid fa-layer-group text-brand-orange mr-1"></i>${count} Grouped Reports</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Risk: ${score}%</span>
+                </div>
+
+                <p class="text-sm text-slate-800 leading-relaxed mb-2">${escapeHtml(r.message)}</p>
+                <p class="font-mono text-xs text-slate-500 mb-3 truncate"><i class="fa-solid fa-link mr-1"></i>${escapeHtml(r.url || 'No link provided')}</p>
+
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${flags.map(f => `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-100">${f.title}</span>`).join('')}
+                </div>
+
+                ${shot ? `<button onclick="openImageModal('${shot}')" class="inline-flex items-center gap-2 text-xs font-semibold text-brand-blue bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 mb-2"><i class="fa-solid fa-image"></i> View Screenshot</button>` : ''}
+
+                <input id="note-${safeId}" type="text" value="${escapeHtml(r.reviewerNote)}" placeholder="Add optional reviewer note..." class="w-full mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-brand-blue outline-none" />
+              </div>
+
+              <div class="flex lg:flex-col gap-2 shrink-0">
+                <button onclick="setClusterVerdict('${c.key.replace(/'/g, "\\'")}', 'Safe')" class="flex-1 lg:w-36 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 transition-colors">
+                  <i class="fa-solid fa-circle-check mr-1"></i> Safe
+                </button>
+                <button onclick="setClusterVerdict('${c.key.replace(/'/g, "\\'")}', 'Suspicious')" class="flex-1 lg:w-36 py-2 px-3 rounded-xl text-xs font-bold bg-orange-50 hover:bg-brand-orange text-orange-700 hover:text-white border border-orange-200 transition-colors">
+                  <i class="fa-solid fa-triangle-exclamation mr-1"></i> Suspicious
+                </button>
+                <button onclick="setClusterVerdict('${c.key.replace(/'/g, "\\'")}', 'Scam')" class="flex-1 lg:w-36 py-2 px-3 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition-colors">
+                  <i class="fa-solid fa-ban mr-1"></i> Scam
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setClusterVerdict(clusterKey, verdict) {
+      const note = document.getElementById(`note-${clusterKey.replace(/[^a-zA-Z0-9]/g, '_')}`)?.value.trim() || '';
+      let updated = 0;
+      reports.forEach(r => {
+        const key = normalizeUrlKey(r.url) || `single-${r.id}`;
+        if (key === clusterKey) {
+          r.verdict = verdict;
+          if (note) r.reviewerNote = note;
+          updated++;
+        }
+      });
+      saveReports();
+      refreshAllViews();
+      showToast(`Updated ${updated} report(s) to "${verdict}".`, verdict === 'Scam' ? 'danger' : 'success');
+    }
+
+    function handleTrackSubmit(e) {
+      e.preventDefault();
+      renderTrackResult(document.getElementById('trackInput').value.trim().toUpperCase());
+    }
+
+    function quickTrack(id) {
+      document.getElementById('trackInput').value = id;
+      renderTrackResult(id);
+    }
+
+    function renderTrackResult(id) {
+      const box = document.getElementById('trackResult');
+      const report = reports.find(r => r.id.toUpperCase() === id);
+
+      if (!report) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-800"><i class="fa-solid fa-circle-xmark text-3xl mb-2"></i><p class="font-bold">Tracking ID "${escapeHtml(id)}" not found.</p></div>`;
+        return;
+      }
+
+      const groupCount = getGroupCount(report.url);
+      const isPublished = report.verdict !== 'Pending';
+      const verdictColor = report.verdict === 'Scam' ? 'bg-red-100 text-red-700' :
+                           report.verdict === 'Suspicious' ? 'bg-orange-100 text-orange-700' :
+                           report.verdict === 'Safe' ? 'bg-emerald-100 text-emerald-700' :
+                           'bg-amber-100 text-amber-800';
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <span class="font-mono text-xs text-slate-400">Tracking ID</span>
+              <h3 class="text-xl font-extrabold text-brand-navy font-mono">${report.id}</h3>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold ${verdictColor}">Verdict: ${report.verdict}</span>
+          </div>
+
+          <div class="py-6">
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="flex flex-col items-center">
+                <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow"><i class="fa-solid fa-check"></i></div>
+                <span class="text-[11px] font-bold text-brand-navy mt-2">Submitted</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow"><i class="fa-solid fa-bolt"></i></div>
+                <span class="text-[11px] font-bold text-brand-navy mt-2">Automated Scan</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="w-9 h-9 rounded-full ${isPublished ? 'bg-emerald-500 text-white' : 'bg-brand-orange text-white animate-pulse'} flex items-center justify-center shadow"><i class="fa-solid fa-user-shield"></i></div>
+                <span class="text-[11px] font-bold text-brand-navy mt-2">Under Review</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="w-9 h-9 rounded-full ${isPublished ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center shadow"><i class="fa-solid fa-gavel"></i></div>
+                <span class="text-[11px] font-bold ${isPublished ? 'text-brand-navy' : 'text-slate-400'} mt-2">Verdict Published</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold text-slate-500 uppercase">Reported Message (${report.category})</span>
+              <p class="text-slate-800 mt-1">${escapeHtml(report.message)}</p>
+            </div>
+            ${report.reviewerNote ? `
+              <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-100">
+                <span class="text-xs font-bold text-brand-blue uppercase"><i class="fa-solid fa-comment-dots mr-1"></i>Reviewer Note</span>
+                <p class="text-brand-navy mt-1">${escapeHtml(report.reviewerNote)}</p>
+              </div>` : ''}
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
+              <span>Cluster Size: <strong class="text-brand-navy">${groupCount} report(s)</strong></span>
+              <span>Submitted: ${new Date(report.timestamp).toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const total = reports.length;
+      const scams = reports.filter(r => r.verdict === 'Scam').length;
+      const uniqueClusters = new Set(reports.map(r => normalizeUrlKey(r.url) || r.id)).size;
+      const warnedEst = scams * 160 + total * 25;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiScams').textContent = scams;
+      document.getElementById('kpiClusters').textContent = uniqueClusters;
+      document.getElementById('kpiWarned').textContent = warnedEst.toLocaleString('en-IN') + '+';
+
+      const channelCounts = { WhatsApp: 0, Telegram: 0, Email: 0, SMS: 0 };
+      reports.forEach(r => { if (channelCounts[r.channel] !== undefined) channelCounts[r.channel]++; });
+
+      document.getElementById('channelBars').innerHTML = Object.entries(channelCounts).map(([ch, val]) => {
+        const pct = total ? Math.round((val / total) * 100) : 0;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+              <span>${ch}</span>
+              <span>${val}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-blue rounded-full" style="width:${pct}%"></div>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1 block">${pct}% of reports</span>
+          </div>
+        `;
+      }).join('');
+
+      const catCounts = {};
+      reports.forEach(r => { catCounts[r.category] = (catCounts[r.category] || 0) + 1; });
+
+      const ctxLine = document.getElementById('trendLineChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(ctxLine, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+          datasets: [{
+            label: 'Reports Submitted',
+            data: [2, 4, 3, 6, 5, 8, total],
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29, 78, 216, 0.1)',
+            tension: 0.35,
+            fill: true,
+            pointBackgroundColor: '#f97316',
+            pointRadius: 4
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const ctxDough = document.getElementById('categoryDoughnutChart').getContext('2d');
+      if (catChartInstance) catChartInstance.destroy();
+      catChartInstance = new Chart(ctxDough, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catCounts),
+          datasets: [{
+            data: Object.values(catCounts),
+            backgroundColor: ['#1d4ed8', '#f97316', '#ef4444', '#0ea5e9', '#64748b']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+    }
+
+    const QUIZ_DATA = [
+      {
+        q: 'You receive a WhatsApp message: "AICTE Internship selected! Guaranteed ₹25,000 stipend. Pay ₹499 registration fee to intern@ybl within 2 hours." What should you do?',
+        options: ['Pay ₹499 immediately', 'Treat as a scam & report on PhishDesk', 'Forward it to your hostel group'],
+        answer: 1,
+        explanation: 'AICTE and genuine internships never collect registration fees via personal UPI handles (@ybl) or use urgent 2-hour deadlines.'
+      },
+      {
+        q: 'An SMS claims your ₹18,000 scholarship is approved on "http://scholar-bonus.xyz". What is the biggest red flag?',
+        options: ['The scholarship amount', 'The .xyz domain instead of .gov.in', 'Receiving an SMS on your phone'],
+        answer: 1,
+        explanation: 'Official Indian government scholarship portals always end in .gov.in (e.g., scholarships.gov.in).'
+      },
+      {
+        q: 'A link claims to be your college fee portal: "university-fees-pay.tinyurl.com". What should you do first?',
+        options: ['Log in with your student password', 'Verify directly with the college accounts office', 'Share your OTP to confirm payment'],
+        answer: 1,
+        explanation: 'Lookalike or shortened college fee links often steal credentials or redirect payments to personal accounts.'
+      },
+      {
+        q: 'A caller asks for your Aadhaar OTP to complete "scholarship KYC verification". This is:',
+        options: ['Standard KYC procedure', 'OTP / KYC phishing scam', 'Required by the bank'],
+        answer: 1,
+        explanation: 'No university, bank, or scholarship authority will ever ask for your OTP over phone, SMS, or WhatsApp.'
+      },
+      {
+        q: 'A forwarded WhatsApp message says "Forward to 5 college groups to unlock a free laptop & internship." This is:',
+        options: ['A verified campus drive', 'A chain-message scam spread tactic', 'A college alumni program'],
+        answer: 1,
+        explanation: 'Scammers exploit student WhatsApp groups to spread phishing links quickly using social engineering.'
+      }
+    ];
+
+    let quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+    function initQuiz() { quizIdx = 0; quizScore = 0; quizAnswered = false; renderQuiz(); }
+
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      if (quizIdx >= QUIZ_DATA.length) {
+        const badge = quizScore >= 4 ? 'Campus Cyber Guardian' : quizScore >= 2 ? 'Scam Spotter' : 'Needs Refresher';
+        box.innerHTML = `
+          <div class="p-8 text-center fade-in">
+            <div class="w-16 h-16 rounded-full bg-orange-100 text-brand-orange flex items-center justify-center mx-auto mb-4 text-3xl">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-brand-navy">Quiz Completed!</h3>
+            <p class="text-brand-blue font-bold text-lg mt-1">${badge}</p>
+            <p class="text-slate-600 mt-2">Score: <strong class="text-brand-navy">${quizScore} / ${QUIZ_DATA.length}</strong></p>
+            <button onclick="initQuiz()" class="mt-6 bg-brand-orange hover:bg-brand-orangeDark text-white font-semibold px-6 py-2.5 rounded-xl transition-colors">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i> Retry Quiz
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_DATA[quizIdx];
+      const pct = Math.round((quizIdx / QUIZ_DATA.length) * 100);
+      box.innerHTML = `
+        <div class="bg-brand-navy px-6 py-4 text-white flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">Question ${quizIdx + 1} of ${QUIZ_DATA.length}</span>
+          <span class="text-xs font-bold bg-brand-orange/20 text-orange-200 px-2.5 py-1 rounded-full">Score: ${quizScore}</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100"><div class="h-full bg-brand-orange transition-all" style="width:${pct}%"></div></div>
+        <div class="p-6">
+          <h3 class="text-lg font-bold text-brand-navy leading-snug mb-5">${item.q}</h3>
+          <div class="space-y-3" id="quizOptions">
+            ${item.options.map((opt, idx) => `
+              <button onclick="answerQuiz(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-brand-blue hover:bg-blue-50/50 transition-all text-sm font-medium text-slate-800">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden mt-5"></div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(selected) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = QUIZ_DATA[quizIdx];
+      const isCorrect = selected === item.answer;
+      if (isCorrect) quizScore++;
+
+      document.querySelectorAll('#quizOptions button').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === item.answer) {
+          btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-bold';
+        } else if (idx === selected && !isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-xl border-2 border-red-500 bg-red-50 text-red-900 text-sm font-bold';
+        }
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <div class="p-4 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-red-50 border border-red-200 text-red-900'} text-sm mb-4">
+          <strong class="block mb-1">${isCorrect ? 'Correct!' : 'Not quite!'}</strong>
+          ${item.explanation}
+        </div>
+        <button onclick="quizIdx++; quizAnswered=false; renderQuiz();" class="w-full bg-brand-navy hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition-colors">
+          ${quizIdx + 1 < QUIZ_DATA.length ? 'Next Question →' : 'See Final Score'}
+        </button>
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          document.getElementById('mobileMenu').classList.add('hidden');
+        });
+      });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+      document.getElementById('reportMessage').addEventListener('input', updateLiveRules);
+      document.getElementById('reportUrl').addEventListener('input', updateLiveRules);
+      document.getElementById('reportForm').addEventListener('submit', handleReportSubmit);
+      document.getElementById('screenshotInput').addEventListener('change', (e) => handleScreenshotFile(e.target.files[0]));
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.view-section').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'alerts') renderPublicAlerts();
+      if (tabId === 'reviewer') renderReviewerConsole();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshAllViews() {
+      const alertCount = getGroupedClusters(r => r.verdict === 'Scam' || r.verdict === 'Suspicious').length;
+      const pendingCount = reports.filter(r => r.verdict === 'Pending').length;
+      document.getElementById('navAlertBadge').textContent = alertCount;
+      document.getElementById('mobileAlertBadge').textContent = alertCount;
+      document.getElementById('navPendingBadge').textContent = pendingCount;
+      document.getElementById('mobilePendingBadge').textContent = pendingCount;
+      renderPublicAlerts();
+      renderReviewerConsole();
+    }
+
+    function openImageModal(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imageModal').classList.remove('hidden');
+    }
+    function closeImageModal() { document.getElementById('imageModal').classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      icon.className = type === 'success' ? 'fa-solid fa-circle-check text-emerald-400' :
+                       type === 'danger' ? 'fa-solid fa-triangle-exclamation text-red-400' :
+                       type === 'warning' ? 'fa-solid fa-circle-exclamation text-amber-400' :
+                       'fa-solid fa-circle-info text-brand-orange';
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
